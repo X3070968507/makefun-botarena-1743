@@ -204,6 +204,7 @@ function renderArena() {
       if (state.screen === 'arena') renderArena(); else stop();
     }, 650);
   };
+  afterRender();
 }
 
 // ---------- Screen 2: Replay ----------
@@ -247,6 +248,7 @@ function renderReplay() {
   $('#rSlider').oninput = (e) => { s.cursor = Number(e.target.value); renderReplay(); };
   document.querySelectorAll('[data-step]').forEach((tr) =>
     tr.onclick = () => { s.cursor = Number(tr.dataset.step); renderReplay(); });
+  afterRender();
 }
 
 // ---------- Screen 3: Leaderboard ----------
@@ -438,6 +440,26 @@ export const myBot = {
   };
 }
 
+// Keep the current log row in view, and let ←/→ step the arena/replay —
+// replaying a loss move by move should not need mouse hunting.
+function afterRender() {
+  const current = document.querySelector('tr.current');
+  const wrap = document.querySelector('.logwrap');
+  if (current && wrap) wrap.scrollTop = Math.max(0, current.offsetTop - wrap.clientHeight / 2);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select')) return;
+  const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!delta) return;
+  if (state.screen === 'arena') {
+    state.arena.cursor = Math.max(0, Math.min(60, state.arena.cursor + delta));
+    renderArena();
+  } else if (state.screen === 'replay') {
+    state.replay.cursor = Math.max(1, Math.min(60, state.replay.cursor + delta));
+    renderReplay();
+  }
+});
+
 const RENDERERS = {
   arena: renderArena, replay: renderReplay, leaderboard: renderLeaderboard,
   compare: renderCompare, developer: renderDeveloper,
@@ -446,6 +468,7 @@ function render() {
   document.querySelectorAll('#tabs button').forEach((b) =>
     b.classList.toggle('active', b.dataset.screen === state.screen));
   (RENDERERS[state.screen] || renderArena)();
+  afterRender();
 }
 document.querySelectorAll('#tabs button').forEach((b) =>
   b.onclick = () => { state.screen = b.dataset.screen; render(); });
