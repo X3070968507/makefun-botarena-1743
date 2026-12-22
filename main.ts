@@ -29,6 +29,26 @@ function copyTree(from: string, to: string): void {
   }
 }
 
+// Preflight: fail loudly here rather than handing the gate a broken entry —
+// the app entry page must exist and screenshots must be 3-4 images.
+function preflight(): string[] {
+  const problems: string[] = [];
+  if (!existsSync(join(here, 'game', 'index.html'))) problems.push('game/index.html is missing');
+  const shots = existsSync(join(here, 'screenshots'))
+    ? readdirSync(join(here, 'screenshots')).filter((n) => /\.(png|jpe?g)$/i.test(n))
+    : [];
+  if (shots.length < 3 || shots.length > 4) {
+    problems.push(`screenshots/ holds ${shots.length} images, needs 3-4`);
+  }
+  return problems;
+}
+
+const problems = preflight();
+if (problems.length > 0) {
+  for (const p of problems) console.error(`main.ts: preflight: ${p}`);
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 copyTree(join(here, 'game'), join(out, 'game'));
 if (existsSync(join(here, 'screenshots'))) {
