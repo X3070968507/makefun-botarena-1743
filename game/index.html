@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duels for autonomous bots</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">BA</span>
+    <div><h1>BotArena</h1><p>Replayable sealed-bid duels for autonomous bots</p></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Screens">
+    <button data-screen="arena">Arena · live duel</button>
+    <button data-screen="replay">Replay</button>
+    <button data-screen="leaderboard">Leaderboard</button>
+    <button data-screen="compare">Version comparison</button>
+    <button data-screen="developer">Developer</button>
+  </nav>
+</header>
+<div class="seed-banner" id="seedBanner" title="Seed and duel-log hash: same seed + same bots = same log">
+  <span class="seed-label">SEED</span><span class="seed-value" id="bannerSeed">42</span>
+  <span class="seed-label">DUEL-LOG HASH</span><span class="hash-value" id="bannerHash">—</span>
+  <span class="seed-note">same seed + same bots ⇒ identical log</span>
+</div>
+<main id="screen"></main>
+<footer class="foot">
+  Rules: 30 delivery orders · size 1–5 · ceiling 8–28 · cost 3/unit · 24 capacity each ·
+  bid must beat cost and not exceed the ceiling · lowest valid bid wins · Seat 1 wins ties ·
+  every sequence played twice with seats swapped · higher total wins, equal totals draw.
+  Fully offline: no network requests, no tracking.
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
